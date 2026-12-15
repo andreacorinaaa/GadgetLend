@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 public class HalamanUnitHP extends JPanel {
@@ -52,7 +53,7 @@ public class HalamanUnitHP extends JPanel {
         cmbKategori = new JComboBox<>(new String[]{"Ultra Zoom", "Pro Video"});
         txtFitur = new JTextField(18);
         txtTarif = new JTextField(18);
-        cmbStatus = new JComboBox<>(new String[]{"Tersedia", "Disewa", "Servis"});
+        cmbStatus = new JComboBox<>(new String[]{"TERSEDIA", "DISEWA", "SERVIS"});
 
         lblFiturDinamis = new JLabel("Kemampuan Zoom:");
         lblFiturDinamis.setFont(Theme.FONT_NORMAL);
@@ -219,9 +220,9 @@ public class HalamanUnitHP extends JPanel {
         }
 
         if ("Ultra Zoom".equals(kategori)) {
-            return new HpUltraZoom(imei, merk, tipe, storage, tarif, status, fitur);
+            return new HpUltraZoom(imei, merk, tipe, storage, tarif, "default_hp.png", status, fitur);
         } else {
-            return new HpProVideo(imei, merk, tipe, storage, tarif, status, fitur);
+            return new HpProVideo(imei, merk, tipe, storage, tarif, "default_hp.png", status, fitur);
         }
     }
 
@@ -229,12 +230,16 @@ public class HalamanUnitHP extends JPanel {
         UnitHandphone hpBaru = buatObjekDariForm();
         if (hpBaru == null) return;
 
-        if (handphoneDAO.tambahUnit(hpBaru)) {
-            JOptionPane.showMessageDialog(this, "Unit HP berhasil ditambahkan!");
-            muatDataTabel();
-            resetForm();
-        } else {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan unit HP (pastikan IMEI belum terdaftar).", "Error", JOptionPane.ERROR_MESSAGE);
+        try {
+            if (handphoneDAO.tambahUnit(hpBaru)) {
+                JOptionPane.showMessageDialog(this, "Unit HP berhasil ditambahkan!");
+                muatDataTabel();
+                resetForm();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal menyimpan unit HP (pastikan IMEI belum terdaftar).", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan unit HP: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -242,12 +247,16 @@ public class HalamanUnitHP extends JPanel {
         UnitHandphone hpUpdate = buatObjekDariForm();
         if (hpUpdate == null) return;
 
-        if (handphoneDAO.updateUnit(hpUpdate)) {
-            JOptionPane.showMessageDialog(this, "Data unit HP berhasil diperbarui!");
-            muatDataTabel();
-            resetForm();
-        } else {
-            JOptionPane.showMessageDialog(this, "Gagal memperbarui data unit HP.", "Error", JOptionPane.ERROR_MESSAGE);
+        try {
+            if (handphoneDAO.updateUnit(hpUpdate)) {
+                JOptionPane.showMessageDialog(this, "Data unit HP berhasil diperbarui!");
+                muatDataTabel();
+                resetForm();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal memperbarui data unit HP.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memperbarui data unit HP: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -266,12 +275,16 @@ public class HalamanUnitHP extends JPanel {
         );
 
         if (konfirmasi == JOptionPane.YES_OPTION) {
-            if (handphoneDAO.hapusUnit(imei)) {
-                JOptionPane.showMessageDialog(this, "Unit HP berhasil dihapus!");
-                muatDataTabel();
-                resetForm();
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal menghapus unit HP (mungkin masih terkait transaksi).", "Error", JOptionPane.ERROR_MESSAGE);
+            try {
+                if (handphoneDAO.hapusUnit(imei)) {
+                    JOptionPane.showMessageDialog(this, "Unit HP berhasil dihapus!");
+                    muatDataTabel();
+                    resetForm();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Gagal menghapus unit HP (mungkin masih terkait transaksi).", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal menghapus unit HP: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }

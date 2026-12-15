@@ -70,8 +70,7 @@ public class HalamanDashboard extends JPanel {
         panelKiri.setBackground(Theme.CARD_BG);
         panelKiri.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
 
         JPanel panelFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panelFilter.setOpaque(false);
@@ -100,7 +99,8 @@ public class HalamanDashboard extends JPanel {
 
         panelKiri.add(panelFilter, BorderLayout.NORTH);
 
-        String[] kolom = {"ID Sewa", "IMEI", "Unit HP", "Penyewa", "Tgl Sewa", "Jatuh Tempo", "Total Biaya", "Denda", "Status"};
+        String[] kolom = { "ID Sewa", "IMEI", "Unit HP", "Penyewa", "Tgl Sewa", "Jatuh Tempo", "Total Biaya", "Denda",
+                "Status" };
         modelTabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -120,8 +120,7 @@ public class HalamanDashboard extends JPanel {
         panelKanan.setPreferredSize(new Dimension(270, 0));
         panelKanan.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
 
         JLabel lblTerlaris = new JLabel("Daftar HP Konser Terlaris");
         lblTerlaris.setFont(Theme.FONT_SUBJUDUL);
@@ -144,8 +143,7 @@ public class HalamanDashboard extends JPanel {
         card.setBackground(Theme.CARD_BG);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(4, 0, 0, 0, warnaStrip),
-                BorderFactory.createEmptyBorder(12, 15, 12, 15)
-        ));
+                BorderFactory.createEmptyBorder(12, 15, 12, 15)));
 
         JLabel lblTitle = new JLabel(judul);
         lblTitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -179,7 +177,8 @@ public class HalamanDashboard extends JPanel {
                 kartuRingkasan.setText("Update: " + LocalDate.now());
                 lblTotalTransaksi.setText(totalTrx + " Transaksi");
                 lblTotalPendapatan.setText(rupiah.format(totalSewa + totalDenda));
-                lblStatusUnit.setText("<html>Tersedia: <b>" + tersedia + "</b> | Disewa: <b>" + disewa + "</b> | Servis: <b>" + servis + "</b></html>");
+                lblStatusUnit.setText("<html>Tersedia: <b>" + tersedia + "</b> | Disewa: <b>" + disewa
+                        + "</b> | Servis: <b>" + servis + "</b></html>");
 
                 modelHpTerlaris.clear();
                 Object terlarisObj = stats.get("hpTerlaris");
@@ -196,7 +195,8 @@ public class HalamanDashboard extends JPanel {
                 }
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat statistik: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal memuat statistik: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
 
         filterLaporan();
@@ -207,7 +207,8 @@ public class HalamanDashboard extends JPanel {
         String tglAkhir = txtTanggalAkhir.getText().trim();
 
         if (tglAwal.isEmpty() || tglAkhir.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Isi tanggal awal dan tanggal akhir (YYYY-MM-DD)!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Isi tanggal awal dan tanggal akhir (YYYY-MM-DD)!", "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -219,21 +220,22 @@ public class HalamanDashboard extends JPanel {
             if (daftar != null) {
                 for (TransaksiSewa trx : daftar) {
                     String namaUnit = trx.getUnitHp().getMerk() + " " + trx.getUnitHp().getTipeHp();
-                    modelTabel.addRow(new Object[]{
-                        trx.getIdSewa(),
-                        trx.getUnitHp().getImei(),
-                        namaUnit,
-                        trx.getPenyewa().getNamaPenyewa(),
-                        trx.getTglSewa(),
-                        trx.getTglJatuhTempo(),
-                        rupiah.format(trx.getTotalBiaya()),
-                        rupiah.format(trx.getDenda()),
-                        trx.getStatusSewa()
+                    modelTabel.addRow(new Object[] {
+                            trx.getIdSewa(),
+                            trx.getUnitHp().getImei(),
+                            namaUnit,
+                            trx.getPenyewa().getNamaPenyewa(),
+                            trx.getTglSewa(),
+                            trx.getTglJatuhTempo(),
+                            rupiah.format(trx.getTotalBiaya()),
+                            rupiah.format(trx.getDenda()),
+                            trx.getStatusSewa()
                     });
                 }
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Gagal memfilter laporan: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal memfilter laporan: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }
