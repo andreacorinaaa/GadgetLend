@@ -84,7 +84,7 @@ java -cp "out;lib/mysql-connector-j-26.10.0.jar" Main
 
 1. **Dashboard & Laporan Transaksi (`HalamanDashboard`)**
    - Menampilkan ringkasan total transaksi, total pendapatan (sewa + denda), status unit HP, daftar HP terlaris, dan filter laporan berdasarkan rentang tanggal.
-   ![Dashboard](docs/screenshots/Dashboard.png)
+   ![Dashboard](docs/screenshots/dashboard.png)
 
 2. **Manajemen Unit HP (`HalamanUnitHP`)**
    - Menambah, mengubah, dan menghapus unit HP konser (*Ultra Zoom* / *Pro Video*) beserta status ketersediaannya (`Tersedia`, `Disewa`, `Servis`).
@@ -99,4 +99,4 @@ java -cp "out;lib/mysql-connector-j-26.10.0.jar" Main
 
 4. **Pengembalian Unit & Denda (`HalamanPengembalian`)**
    - Menampilkan daftar transaksi sewa berstatus `AKTIF`, menghitung keterlambatan dan denda secara otomatis berdasarkan kategori unit, lalu memproses pengembalian secara atomik ke database.
-   ![Pengembalian Unit](docs/screenshots/Pengembalian.png)
+   ![Pengembalian Unit](docs/screenshots/pengembalian.png)
