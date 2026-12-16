@@ -3,6 +3,9 @@ import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumnModel;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -38,13 +41,13 @@ public class HalamanPengembalian extends JPanel {
         this.frame = frame;
         this.transaksiDAO = new TransaksiDAO();
 
-        setLayout(new BorderLayout(15, 15));
+        setLayout(new BorderLayout(16, 16));
         setBackground(Theme.BG);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
 
         add(buatPanelHeader(), BorderLayout.NORTH);
 
-        JPanel panelTengah = new JPanel(new BorderLayout(15, 0));
+        JPanel panelTengah = new JPanel(new BorderLayout(16, 0));
         panelTengah.setOpaque(false);
         panelTengah.add(buatPanelTabelAktif(), BorderLayout.CENTER);
         panelTengah.add(buatPanelDetailPengembalian(), BorderLayout.EAST);
@@ -65,13 +68,25 @@ public class HalamanPengembalian extends JPanel {
         JPanel panelHeader = new JPanel(new BorderLayout());
         panelHeader.setOpaque(false);
 
+        JPanel panelJudul = new JPanel();
+        panelJudul.setLayout(new BoxLayout(panelJudul, BoxLayout.Y_AXIS));
+        panelJudul.setOpaque(false);
+
+        JLabel lblBreadcrumb = new JLabel("Transaksi  >  Pengembalian & Denda");
+        lblBreadcrumb.setFont(Theme.FONT_SMALL);
+        lblBreadcrumb.setForeground(Theme.TEXT_MUTED);
+
         JLabel lblJudul = new JLabel("Pengembalian Unit & Kalkulasi Denda");
         lblJudul.setFont(Theme.FONT_JUDUL);
         lblJudul.setForeground(Theme.TEXT_DARK);
-        panelHeader.add(lblJudul, BorderLayout.WEST);
+
+        panelJudul.add(lblBreadcrumb);
+        panelJudul.add(Box.createVerticalStrut(3));
+        panelJudul.add(lblJudul);
+        panelHeader.add(panelJudul, BorderLayout.WEST);
 
         JButton btnRefresh = new JButton("Muat Ulang Data");
-        Theme.styleButton(btnRefresh, Theme.ACCENT);
+        Theme.styleOutlineButton(btnRefresh);
         btnRefresh.addActionListener(e -> muatDataAktif());
         panelHeader.add(btnRefresh, BorderLayout.EAST);
 
@@ -79,12 +94,9 @@ public class HalamanPengembalian extends JPanel {
     }
 
     private JPanel buatPanelTabelAktif() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Theme.CARD_BG);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        panel.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
         JLabel lblInfo = new JLabel("Daftar Transaksi Sewa Aktif (Klik baris untuk memproses pengembalian)");
         lblInfo.setFont(Theme.FONT_SUBJUDUL);
@@ -93,10 +105,13 @@ public class HalamanPengembalian extends JPanel {
 
         tabelAktif = new JTable(new DefaultTableModel(
                 new String[]{"ID Sewa", "IMEI", "Unit", "Penyewa", "No. HP", "Tgl Sewa", "Jatuh Tempo",
-                        "Aksesoris", "Total Biaya", "Denda", "Metode", "Status"}, 0));
-        tabelAktif.setFont(Theme.FONT_NORMAL);
-        tabelAktif.setRowHeight(28);
-        tabelAktif.getTableHeader().setFont(Theme.FONT_SUBJUDUL);
+                        "Aksesoris", "Total Biaya", "Denda", "Metode", "Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        rapikanTabel(tabelAktif);
         tabelAktif.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         tabelAktif.addMouseListener(new MouseAdapter() {
@@ -106,18 +121,66 @@ public class HalamanPengembalian extends JPanel {
             }
         });
 
-        panel.add(new JScrollPane(tabelAktif), BorderLayout.CENTER);
+        JScrollPane scrollTabel = new JScrollPane(
+                tabelAktif,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+        );
+        scrollTabel.getViewport().setBackground(Color.WHITE);
+        scrollTabel.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225)));
+        panel.add(scrollTabel, BorderLayout.CENTER);
         return panel;
     }
 
+    private void rapikanTabel(JTable tabel) {
+        tabel.setFont(Theme.FONT_NORMAL);
+        tabel.setForeground(Theme.TEXT_DARK);
+        tabel.setBackground(Color.WHITE);
+        tabel.setRowHeight(28);
+        tabel.setIntercellSpacing(new Dimension(8, 2));
+        tabel.setShowGrid(true);
+        tabel.setShowHorizontalLines(true);
+        tabel.setShowVerticalLines(true);
+        tabel.setGridColor(new Color(215, 220, 229));
+        tabel.setSelectionBackground(new Color(226, 232, 240));
+        tabel.setSelectionForeground(Theme.TEXT_DARK);
+        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        JTableHeader header = tabel.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        header.setBackground(new Color(238, 240, 244));
+        header.setForeground(Theme.TEXT_DARK);
+        header.setReorderingAllowed(false);
+
+        sesuaikanLebarKolom(tabel);
+    }
+
+    private void sesuaikanLebarKolom(JTable tabel) {
+        TableColumnModel columnModel = tabel.getColumnModel();
+        for (int col = 0; col < columnModel.getColumnCount(); col++) {
+            int lebarMaks = 90;
+
+            TableCellRenderer headerRenderer = tabel.getTableHeader().getDefaultRenderer();
+            Object headerVal = columnModel.getColumn(col).getHeaderValue();
+            Component hComp = headerRenderer.getTableCellRendererComponent(
+                    tabel, headerVal, false, false, -1, col);
+            lebarMaks = Math.max(lebarMaks, hComp.getPreferredSize().width + 24);
+
+            for (int row = 0; row < tabel.getRowCount(); row++) {
+                TableCellRenderer cellRenderer = tabel.getCellRenderer(row, col);
+                Component cComp = tabel.prepareRenderer(cellRenderer, row, col);
+                lebarMaks = Math.max(lebarMaks, cComp.getPreferredSize().width + 24);
+            }
+
+            columnModel.getColumn(col).setPreferredWidth(lebarMaks);
+        }
+    }
+
     private JPanel buatPanelDetailPengembalian() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Theme.CARD_BG);
-        panel.setPreferredSize(new Dimension(390, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        panel.setPreferredSize(new Dimension(400, 0));
+        panel.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
         JLabel lblSub = new JLabel("Detail Pengembalian");
         lblSub.setFont(Theme.FONT_SUBJUDUL);
@@ -127,7 +190,7 @@ public class HalamanPengembalian extends JPanel {
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 5, 6, 5);
+        gbc.insets = new Insets(6, 4, 6, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
@@ -140,7 +203,7 @@ public class HalamanPengembalian extends JPanel {
         lblBiayaSewa = new JLabel("Rp 0");
 
         txtTglKembali = new JTextField(LocalDate.now().toString(), 12);
-        txtTglKembali.setFont(Theme.FONT_NORMAL);
+        Theme.styleTextField(txtTglKembali);
         txtTglKembali.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) { hitungDendaOtomatis(); }
@@ -151,39 +214,39 @@ public class HalamanPengembalian extends JPanel {
         });
 
         lblStatusTelat = new JLabel("-");
-        lblStatusTelat.setFont(Theme.FONT_SUBJUDUL);
+        lblStatusTelat.setFont(Theme.FONT_SMALL);
 
         lblTotalDenda = new JLabel("Rp 0");
         lblTotalDenda.setFont(new Font("Segoe UI", Font.BOLD, 16));
         lblTotalDenda.setForeground(Theme.DANGER);
 
         lblTotalAkhir = new JLabel("Rp 0");
-        lblTotalAkhir.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblTotalAkhir.setForeground(Theme.ACCENT);
+        lblTotalAkhir.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        lblTotalAkhir.setForeground(Theme.PRIMARY);
 
         int r = 0;
-        tambahBaris(form, gbc, r++, "ID Sewa:", lblIdSewa);
-        tambahBaris(form, gbc, r++, "Unit HP:", lblUnit);
-        tambahBaris(form, gbc, r++, "Penyewa:", lblPenyewa);
-        tambahBaris(form, gbc, r++, "Tgl Sewa:", lblTglSewa);
-        tambahBaris(form, gbc, r++, "Jatuh Tempo:", lblJatuhTempo);
-        tambahBaris(form, gbc, r++, "Biaya Sewa:", lblBiayaSewa);
-        tambahBaris(form, gbc, r++, "Tgl Kembali (YYYY-MM-DD):", txtTglKembali);
-        tambahBaris(form, gbc, r++, "Keterlambatan:", lblStatusTelat);
-        tambahBaris(form, gbc, r++, "Denda Telat:", lblTotalDenda);
-        tambahBaris(form, gbc, r++, "Total Keseluruhan:", lblTotalAkhir);
+        tambahBaris(form, gbc, r++, "ID Sewa", lblIdSewa);
+        tambahBaris(form, gbc, r++, "Unit HP", lblUnit);
+        tambahBaris(form, gbc, r++, "Penyewa", lblPenyewa);
+        tambahBaris(form, gbc, r++, "Tgl Sewa", lblTglSewa);
+        tambahBaris(form, gbc, r++, "Jatuh Tempo", lblJatuhTempo);
+        tambahBaris(form, gbc, r++, "Biaya Sewa", lblBiayaSewa);
+        tambahBaris(form, gbc, r++, "Tgl Kembali", txtTglKembali);
+        tambahBaris(form, gbc, r++, "Keterlambatan", lblStatusTelat);
+        tambahBaris(form, gbc, r++, "Denda Telat", lblTotalDenda);
+        tambahBaris(form, gbc, r++, "Total Akhir", lblTotalAkhir);
 
         panel.add(form, BorderLayout.CENTER);
 
-        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         panelTombol.setOpaque(false);
 
         JButton btnReset = new JButton("Reset");
-        Theme.styleButton(btnReset, Theme.PRIMARY);
+        Theme.styleOutlineButton(btnReset);
         btnReset.addActionListener(e -> resetPilihan());
 
         btnProses = new JButton("Proses Pengembalian");
-        Theme.styleButton(btnProses, Theme.SUCCESS);
+        Theme.styleButton(btnProses, Theme.PRIMARY);
         btnProses.addActionListener(e -> prosesPengembalian());
 
         panelTombol.add(btnReset);
@@ -196,17 +259,20 @@ public class HalamanPengembalian extends JPanel {
     private void tambahBaris(JPanel panel, GridBagConstraints gbc, int baris, String label, Component komp) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Theme.FONT_NORMAL);
-        lbl.setForeground(new Color(71, 85, 105));
+        lbl.setForeground(Theme.TEXT_MUTED);
 
         gbc.gridx = 0;
         gbc.gridy = baris;
-        gbc.weightx = 0.42;
+        gbc.weightx = 0.38;
         panel.add(lbl, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.58;
-        if (komp instanceof JLabel) {
+        gbc.weightx = 0.62;
+        if (komp instanceof JLabel && komp != lblTotalDenda && komp != lblTotalAkhir && komp != lblStatusTelat) {
             komp.setFont(Theme.FONT_NORMAL);
+            if (komp != lblUnit) {
+                komp.setForeground(Theme.TEXT_DARK);
+            }
         }
         panel.add(komp, gbc);
     }
@@ -214,7 +280,10 @@ public class HalamanPengembalian extends JPanel {
     public void muatDataAktif() {
         resetPilihan();
         new MuatDataThread("TRANSAKSI_AKTIF", tabelAktif)
-                .setOnSelesai(this::sinkronkanCacheAktif)
+                .setOnSelesai(() -> {
+                    sesuaikanLebarKolom(tabelAktif);
+                    sinkronkanCacheAktif();
+                })
                 .start();
     }
 
@@ -227,6 +296,7 @@ public class HalamanPengembalian extends JPanel {
                     for (TransaksiSewa trx : daftar) {
                         mapTransaksiAktif.put(trx.getIdSewa(), trx);
                     }
+                    sesuaikanLebarKolom(tabelAktif);
                 });
             } catch (SQLException ignored) {
             }
@@ -265,7 +335,9 @@ public class HalamanPengembalian extends JPanel {
     private void hitungDendaOtomatis() {
         if (transaksiDipilih == null) {
             dendaTerhitung = 0.0;
+            lblStatusTelat.setOpaque(false);
             lblStatusTelat.setText("-");
+            lblStatusTelat.setForeground(Theme.TEXT_MUTED);
             lblTotalDenda.setText("Rp 0");
             lblTotalAkhir.setText("Rp 0");
             return;
@@ -276,7 +348,8 @@ public class HalamanPengembalian extends JPanel {
             tglKembali = LocalDate.parse(txtTglKembali.getText().trim());
         } catch (DateTimeParseException e) {
             dendaTerhitung = 0.0;
-            lblStatusTelat.setText("Format tanggal harus YYYY-MM-DD");
+            lblStatusTelat.setOpaque(false);
+            lblStatusTelat.setText("Format harus YYYY-MM-DD");
             lblStatusTelat.setForeground(Theme.WARNING);
             lblTotalDenda.setText("-");
             lblTotalAkhir.setText("-");
@@ -287,11 +360,11 @@ public class HalamanPengembalian extends JPanel {
         dendaTerhitung = transaksiDipilih.getUnitHp().hitungDenda(hariTelat);
 
         if (hariTelat > 0) {
-            lblStatusTelat.setText("Terlambat " + hariTelat + " hari");
-            lblStatusTelat.setForeground(Theme.DANGER);
+            lblStatusTelat.setText("● Terlambat " + hariTelat + " hari");
+            Theme.styleBadge(lblStatusTelat, false);
         } else {
-            lblStatusTelat.setText("Tepat Waktu (0 hari telat)");
-            lblStatusTelat.setForeground(Theme.SUCCESS);
+            lblStatusTelat.setText("● Tepat Waktu");
+            Theme.styleBadge(lblStatusTelat, true);
         }
 
         lblTotalDenda.setText(RUPIAH.format(dendaTerhitung));
@@ -366,7 +439,9 @@ public class HalamanPengembalian extends JPanel {
         lblJatuhTempo.setText("-");
         lblBiayaSewa.setText("Rp 0");
         txtTglKembali.setText(LocalDate.now().toString());
+        lblStatusTelat.setOpaque(false);
         lblStatusTelat.setText("-");
+        lblStatusTelat.setForeground(Theme.TEXT_MUTED);
         lblTotalDenda.setText("Rp 0");
         lblTotalAkhir.setText("Rp 0");
     }

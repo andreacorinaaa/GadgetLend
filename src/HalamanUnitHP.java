@@ -4,6 +4,9 @@ import java.io.*;
 import java.nio.file.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumnModel;
 import java.util.List;
 
 public class HalamanUnitHP extends JPanel {
@@ -27,25 +30,46 @@ public class HalamanUnitHP extends JPanel {
         this.frame = frame;
         this.handphoneDAO = new HandphoneDAO();
 
-        setLayout(new BorderLayout(15, 15));
+        setLayout(new BorderLayout(16, 16));
         setBackground(Theme.BG);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
+
+        // Header dengan Breadcrumb
+        JPanel panelHeader = new JPanel(new BorderLayout());
+        panelHeader.setOpaque(false);
+
+        JPanel panelJudul = new JPanel();
+        panelJudul.setLayout(new BoxLayout(panelJudul, BoxLayout.Y_AXIS));
+        panelJudul.setOpaque(false);
+
+        JLabel lblBreadcrumb = new JLabel("Katalog  >  Manajemen Unit HP");
+        lblBreadcrumb.setFont(Theme.FONT_SMALL);
+        lblBreadcrumb.setForeground(Theme.TEXT_MUTED);
 
         JLabel lblJudul = new JLabel("Manajemen Unit HP Konser");
         lblJudul.setFont(Theme.FONT_JUDUL);
         lblJudul.setForeground(Theme.TEXT_DARK);
-        add(lblJudul, BorderLayout.NORTH);
 
+        panelJudul.add(lblBreadcrumb);
+        panelJudul.add(Box.createVerticalStrut(3));
+        panelJudul.add(lblJudul);
+        panelHeader.add(panelJudul, BorderLayout.WEST);
+
+        JButton btnRefresh = new JButton("Muat Ulang");
+        Theme.styleOutlineButton(btnRefresh);
+        btnRefresh.addActionListener(e -> muatDataTabel());
+        panelHeader.add(btnRefresh, BorderLayout.EAST);
+
+        add(panelHeader, BorderLayout.NORTH);
+
+        // Panel Form Kiri
         JPanel panelForm = new JPanel(new GridBagLayout());
         panelForm.setBackground(Theme.CARD_BG);
-        panelForm.setPreferredSize(new Dimension(360, 0));
-        panelForm.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        panelForm.setPreferredSize(new Dimension(380, 0));
+        panelForm.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 5, 6, 5);
+        gbc.insets = new Insets(6, 4, 6, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
@@ -60,22 +84,25 @@ public class HalamanUnitHP extends JPanel {
         txtGambar.setEditable(false);
         cmbStatus = new JComboBox<>(new String[]{"TERSEDIA", "DISEWA", "SERVIS"});
 
-        lblFiturDinamis = new JLabel("Kemampuan Zoom:");
+        for (JTextField tf : new JTextField[]{txtImei, txtMerk, txtTipe, txtStorage, txtFitur, txtTarif, txtGambar}) {
+            Theme.styleTextField(tf);
+        }
+        Theme.styleComboBox(cmbKategori);
+        Theme.styleComboBox(cmbStatus);
+
+        lblFiturDinamis = new JLabel("Kemampuan Zoom");
         lblFiturDinamis.setFont(Theme.FONT_NORMAL);
+        lblFiturDinamis.setForeground(Theme.TEXT_MUTED);
 
         cmbKategori.addActionListener(e -> {
             String kat = (String) cmbKategori.getSelectedItem();
-            if ("ULTRA_ZOOM".equals(kat)) {
-                lblFiturDinamis.setText("Kemampuan Zoom:");
-            } else {
-                lblFiturDinamis.setText("Fitur Video:");
-            }
+            lblFiturDinamis.setText("ULTRA_ZOOM".equals(kat) ? "Kemampuan Zoom" : "Fitur Video");
         });
 
-        JPanel panelUpload = new JPanel(new BorderLayout(5, 0));
+        JPanel panelUpload = new JPanel(new BorderLayout(6, 0));
         panelUpload.setOpaque(false);
         JButton btnPilihFoto = new JButton("Pilih Foto");
-        Theme.styleButton(btnPilihFoto, Theme.PRIMARY);
+        Theme.styleOutlineButton(btnPilihFoto);
         btnPilihFoto.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();
             if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -97,17 +124,17 @@ public class HalamanUnitHP extends JPanel {
         panelUpload.add(txtGambar, BorderLayout.CENTER);
         panelUpload.add(btnPilihFoto, BorderLayout.EAST);
 
-        tambahBarisForm(panelForm, gbc, 0, "Nomor IMEI:", txtImei);
-        tambahBarisForm(panelForm, gbc, 1, "Merk HP:", txtMerk);
-        tambahBarisForm(panelForm, gbc, 2, "Tipe HP:", txtTipe);
-        tambahBarisForm(panelForm, gbc, 3, "Storage:", txtStorage);
-        tambahBarisForm(panelForm, gbc, 4, "Kategori:", cmbKategori);
+        tambahBarisForm(panelForm, gbc, 0, "Nomor IMEI", txtImei);
+        tambahBarisForm(panelForm, gbc, 1, "Merk HP", txtMerk);
+        tambahBarisForm(panelForm, gbc, 2, "Tipe HP", txtTipe);
+        tambahBarisForm(panelForm, gbc, 3, "Storage", txtStorage);
+        tambahBarisForm(panelForm, gbc, 4, "Kategori", cmbKategori);
         tambahBarisForm(panelForm, gbc, 5, lblFiturDinamis, txtFitur);
-        tambahBarisForm(panelForm, gbc, 6, "Tarif / Hari (Rp):", txtTarif);
-        tambahBarisForm(panelForm, gbc, 7, "Foto Unit HP:", panelUpload);
-        tambahBarisForm(panelForm, gbc, 8, "Status Unit:", cmbStatus);
+        tambahBarisForm(panelForm, gbc, 6, "Tarif / Hari (Rp)", txtTarif);
+        tambahBarisForm(panelForm, gbc, 7, "Foto Unit HP", panelUpload);
+        tambahBarisForm(panelForm, gbc, 8, "Status Unit", cmbStatus);
 
-        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
+        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 10));
         panelTombol.setOpaque(false);
 
         JButton btnSimpan = new JButton("Simpan");
@@ -115,10 +142,10 @@ public class HalamanUnitHP extends JPanel {
         JButton btnHapus = new JButton("Hapus");
         JButton btnReset = new JButton("Reset");
 
-        Theme.styleButton(btnSimpan, Theme.SUCCESS);
+        Theme.styleButton(btnSimpan, Theme.PRIMARY);
         Theme.styleButton(btnUbah, Theme.WARNING);
         Theme.styleButton(btnHapus, Theme.DANGER);
-        Theme.styleButton(btnReset, Theme.PRIMARY);
+        Theme.styleOutlineButton(btnReset);
 
         btnSimpan.addActionListener(e -> simpanUnit());
         btnUbah.addActionListener(e -> ubahUnit());
@@ -137,14 +164,17 @@ public class HalamanUnitHP extends JPanel {
 
         add(panelForm, BorderLayout.WEST);
 
-        JPanel panelTabel = new JPanel(new BorderLayout(10, 10));
+        // Panel Tabel Kanan
+        JPanel panelTabel = new JPanel(new BorderLayout(10, 12));
         panelTabel.setBackground(Theme.CARD_BG);
-        panelTabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+        panelTabel.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
-        String[] kolom = {"IMEI", "Merk", "Tipe HP", "Storage", "Kategori", "Spesialisasi", "Tarif/Hari","Gambar","Status"};
+        JLabel lblDaftar = new JLabel("Daftar Unit HP Terdaftar (Klik baris untuk mengedit)");
+        lblDaftar.setFont(Theme.FONT_SUBJUDUL);
+        lblDaftar.setForeground(Theme.TEXT_DARK);
+        panelTabel.add(lblDaftar, BorderLayout.NORTH);
+
+        String[] kolom = {"IMEI", "Merk", "Tipe HP", "Storage", "Kategori", "Spesialisasi", "Tarif/Hari", "Gambar", "Status"};
         modelTabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -153,9 +183,7 @@ public class HalamanUnitHP extends JPanel {
         };
 
         tabelUnit = new JTable(modelTabel);
-        tabelUnit.setFont(Theme.FONT_NORMAL);
-        tabelUnit.setRowHeight(26);
-        tabelUnit.getTableHeader().setFont(Theme.FONT_SUBJUDUL);
+        rapikanTabel(tabelUnit);
 
         tabelUnit.addMouseListener(new MouseAdapter() {
             @Override
@@ -176,28 +204,79 @@ public class HalamanUnitHP extends JPanel {
             }
         });
 
-        panelTabel.add(new JScrollPane(tabelUnit), BorderLayout.CENTER);
+        JScrollPane scrollTabel = new JScrollPane(
+                tabelUnit,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+        );
+        scrollTabel.getViewport().setBackground(Color.WHITE);
+        scrollTabel.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225)));
+        panelTabel.add(scrollTabel, BorderLayout.CENTER);
         add(panelTabel, BorderLayout.CENTER);
 
         muatDataTabel();
     }
 
-    private void tambahBarisForm(JPanel panel, GridBagConstraints gbc, int baris, String teksLabel, java.awt.Component komp) {
+    private void rapikanTabel(JTable tabel) {
+        tabel.setFont(Theme.FONT_NORMAL);
+        tabel.setForeground(Theme.TEXT_DARK);
+        tabel.setBackground(Color.WHITE);
+        tabel.setRowHeight(28);
+        tabel.setIntercellSpacing(new Dimension(8, 2));
+        tabel.setShowGrid(true);
+        tabel.setShowHorizontalLines(true);
+        tabel.setShowVerticalLines(true);
+        tabel.setGridColor(new Color(215, 220, 229));
+        tabel.setSelectionBackground(new Color(226, 232, 240));
+        tabel.setSelectionForeground(Theme.TEXT_DARK);
+        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        JTableHeader header = tabel.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        header.setBackground(new Color(238, 240, 244));
+        header.setForeground(Theme.TEXT_DARK);
+        header.setReorderingAllowed(false);
+
+        sesuaikanLebarKolom(tabel);
+    }
+
+    private void sesuaikanLebarKolom(JTable tabel) {
+        TableColumnModel columnModel = tabel.getColumnModel();
+        for (int col = 0; col < columnModel.getColumnCount(); col++) {
+            int lebarMaks = 90;
+
+            TableCellRenderer headerRenderer = tabel.getTableHeader().getDefaultRenderer();
+            Object headerVal = columnModel.getColumn(col).getHeaderValue();
+            Component hComp = headerRenderer.getTableCellRendererComponent(
+                    tabel, headerVal, false, false, -1, col);
+            lebarMaks = Math.max(lebarMaks, hComp.getPreferredSize().width + 24);
+
+            for (int row = 0; row < tabel.getRowCount(); row++) {
+                TableCellRenderer cellRenderer = tabel.getCellRenderer(row, col);
+                Component cComp = tabel.prepareRenderer(cellRenderer, row, col);
+                lebarMaks = Math.max(lebarMaks, cComp.getPreferredSize().width + 24);
+            }
+
+            columnModel.getColumn(col).setPreferredWidth(lebarMaks);
+        }
+    }
+
+    private void tambahBarisForm(JPanel panel, GridBagConstraints gbc, int baris, String teksLabel, Component komp) {
         JLabel lbl = new JLabel(teksLabel);
         lbl.setFont(Theme.FONT_NORMAL);
+        lbl.setForeground(Theme.TEXT_MUTED);
         tambahBarisForm(panel, gbc, baris, lbl, komp);
     }
 
-    private void tambahBarisForm(JPanel panel, GridBagConstraints gbc, int baris, JLabel lbl, java.awt.Component komp) {
+    private void tambahBarisForm(JPanel panel, GridBagConstraints gbc, int baris, JLabel lbl, Component komp) {
         gbc.gridx = 0;
         gbc.gridy = baris;
         gbc.gridwidth = 1;
-        gbc.weightx = 0.35;
+        gbc.weightx = 0.36;
         panel.add(lbl, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.65;
-        komp.setFont(Theme.FONT_NORMAL);
+        gbc.weightx = 0.64;
         panel.add(komp, gbc);
     }
 
@@ -222,6 +301,8 @@ public class HalamanUnitHP extends JPanel {
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Gagal memuat data unit HP: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            sesuaikanLebarKolom(tabelUnit);
         }
     }
 
@@ -248,7 +329,7 @@ public class HalamanUnitHP extends JPanel {
             return null;
         }
 
-        if ("Ultra Zoom".equals(kategori)) {
+        if ("ULTRA_ZOOM".equals(kategori)) {
             return new HpUltraZoom(imei, merk, tipe, storage, tarif, gambar, status, fitur);
         } else {
             return new HpProVideo(imei, merk, tipe, storage, tarif, gambar, status, fitur);

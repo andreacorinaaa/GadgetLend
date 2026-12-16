@@ -1,9 +1,11 @@
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumnModel;
 import java.io.File;
 import java.net.URL;
 import java.sql.SQLException;
@@ -50,13 +52,13 @@ public class HalamanRental extends JPanel {
     public HalamanRental(Main frame) {
         this.frame = frame;
 
-        setLayout(new BorderLayout(15, 15));
+        setLayout(new BorderLayout(16, 16));
         setBackground(Theme.BG);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
 
         add(buatPanelHeader(), BorderLayout.NORTH);
 
-        JPanel panelTengah = new JPanel(new BorderLayout(15, 0));
+        JPanel panelTengah = new JPanel(new BorderLayout(16, 0));
         panelTengah.setOpaque(false);
         panelTengah.add(buatPanelDaftarUnit(), BorderLayout.CENTER);
         panelTengah.add(buatPanelFormSewa(), BorderLayout.EAST);
@@ -77,13 +79,25 @@ public class HalamanRental extends JPanel {
         JPanel panelHeader = new JPanel(new BorderLayout());
         panelHeader.setOpaque(false);
 
+        JPanel panelJudul = new JPanel();
+        panelJudul.setLayout(new BoxLayout(panelJudul, BoxLayout.Y_AXIS));
+        panelJudul.setOpaque(false);
+
+        JLabel lblBreadcrumb = new JLabel("Transaksi  >  Penyewaan Unit");
+        lblBreadcrumb.setFont(Theme.FONT_SMALL);
+        lblBreadcrumb.setForeground(Theme.TEXT_MUTED);
+
         JLabel lblJudul = new JLabel("Transaksi Sewa HP Konser");
         lblJudul.setFont(Theme.FONT_JUDUL);
         lblJudul.setForeground(Theme.TEXT_DARK);
-        panelHeader.add(lblJudul, BorderLayout.WEST);
+
+        panelJudul.add(lblBreadcrumb);
+        panelJudul.add(Box.createVerticalStrut(3));
+        panelJudul.add(lblJudul);
+        panelHeader.add(panelJudul, BorderLayout.WEST);
 
         JButton btnRefresh = new JButton("Muat Ulang Unit");
-        Theme.styleButton(btnRefresh, Theme.ACCENT);
+        Theme.styleOutlineButton(btnRefresh);
         btnRefresh.addActionListener(e -> muatDataUnit());
         panelHeader.add(btnRefresh, BorderLayout.EAST);
 
@@ -91,11 +105,9 @@ public class HalamanRental extends JPanel {
     }
 
     private JPanel buatPanelDaftarUnit() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Theme.CARD_BG);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+        panel.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
         JPanel panelFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panelFilter.setOpaque(false);
@@ -105,12 +117,12 @@ public class HalamanRental extends JPanel {
         lblFilter.setForeground(Theme.TEXT_DARK);
 
         cmbFilterKategori = new JComboBox<>(new String[] { "SEMUA", "ULTRA_ZOOM", "PRO_VIDEO" });
-        cmbFilterKategori.setFont(Theme.FONT_NORMAL);
+        Theme.styleComboBox(cmbFilterKategori);
         cmbFilterKategori.addActionListener(e -> muatDataUnit());
 
         JLabel lblPetunjuk = new JLabel("  (Klik baris unit HP untuk memilih)");
-        lblPetunjuk.setFont(Theme.FONT_NORMAL);
-        lblPetunjuk.setForeground(new Color(100, 116, 139));
+        lblPetunjuk.setFont(Theme.FONT_SMALL);
+        lblPetunjuk.setForeground(Theme.TEXT_MUTED);
 
         panelFilter.add(lblFilter);
         panelFilter.add(cmbFilterKategori);
@@ -118,12 +130,14 @@ public class HalamanRental extends JPanel {
         panel.add(panelFilter, BorderLayout.NORTH);
 
         tabelUnitTersedia = new JTable(new DefaultTableModel(
-                new String[] { "IMEI", "Merk", "Tipe", "Storage", "Kategori", "Fitur Unggulan", "Tarif/Hari",
-                        "Status" },
-                0));
-        tabelUnitTersedia.setFont(Theme.FONT_NORMAL);
-        tabelUnitTersedia.setRowHeight(28);
-        tabelUnitTersedia.getTableHeader().setFont(Theme.FONT_SUBJUDUL);
+                new String[] { "IMEI", "Merk", "Tipe", "Storage", "Kategori", "Fitur Unggulan", "Tarif/Hari", "Status" },
+                0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        rapikanTabel(tabelUnitTersedia);
         tabelUnitTersedia.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         tabelUnitTersedia.addMouseListener(new MouseAdapter() {
@@ -133,27 +147,78 @@ public class HalamanRental extends JPanel {
             }
         });
 
-        panel.add(new JScrollPane(tabelUnitTersedia), BorderLayout.CENTER);
+        JScrollPane scrollTabel = new JScrollPane(
+                tabelUnitTersedia,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+        );
+        scrollTabel.getViewport().setBackground(Color.WHITE);
+        scrollTabel.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225)));
+        panel.add(scrollTabel, BorderLayout.CENTER);
         return panel;
     }
 
+    private void rapikanTabel(JTable tabel) {
+        tabel.setFont(Theme.FONT_NORMAL);
+        tabel.setForeground(Theme.TEXT_DARK);
+        tabel.setBackground(Color.WHITE);
+        tabel.setRowHeight(28);
+        tabel.setIntercellSpacing(new Dimension(8, 2));
+        tabel.setShowGrid(true);
+        tabel.setShowHorizontalLines(true);
+        tabel.setShowVerticalLines(true);
+        tabel.setGridColor(new Color(215, 220, 229));
+        tabel.setSelectionBackground(new Color(226, 232, 240));
+        tabel.setSelectionForeground(Theme.TEXT_DARK);
+        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        JTableHeader header = tabel.getTableHeader();
+        header.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        header.setBackground(new Color(238, 240, 244));
+        header.setForeground(Theme.TEXT_DARK);
+        header.setReorderingAllowed(false);
+
+        sesuaikanLebarKolom(tabel);
+    }
+
+    private void sesuaikanLebarKolom(JTable tabel) {
+        TableColumnModel columnModel = tabel.getColumnModel();
+        for (int col = 0; col < columnModel.getColumnCount(); col++) {
+            int lebarMaks = 90;
+
+            TableCellRenderer headerRenderer = tabel.getTableHeader().getDefaultRenderer();
+            Object headerVal = columnModel.getColumn(col).getHeaderValue();
+            Component hComp = headerRenderer.getTableCellRendererComponent(
+                    tabel, headerVal, false, false, -1, col);
+            lebarMaks = Math.max(lebarMaks, hComp.getPreferredSize().width + 24);
+
+            for (int row = 0; row < tabel.getRowCount(); row++) {
+                TableCellRenderer cellRenderer = tabel.getCellRenderer(row, col);
+                Component cComp = tabel.prepareRenderer(cellRenderer, row, col);
+                lebarMaks = Math.max(lebarMaks, cComp.getPreferredSize().width + 24);
+            }
+
+            columnModel.getColumn(col).setPreferredWidth(lebarMaks);
+        }
+    }
+
     private JPanel buatPanelFormSewa() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Theme.CARD_BG);
-        panel.setPreferredSize(new Dimension(410, 0));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(226, 232, 240)),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+        panel.setPreferredSize(new Dimension(420, 0));
+        panel.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 10, 1.2f, new Insets(16, 16, 16, 16)));
 
         JPanel panelPreview = new JPanel(new BorderLayout(12, 0));
-        panelPreview.setOpaque(false);
-        panelPreview.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        panelPreview.setBackground(Theme.BG);
+        panelPreview.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 8, 1.0f, new Insets(10, 10, 10, 10)));
 
         lblGambarHp = new JLabel("Pilih Unit", SwingConstants.CENTER);
-        lblGambarHp.setPreferredSize(new Dimension(85, 85));
-        lblGambarHp.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblGambarHp.setForeground(new Color(148, 163, 184));
-        lblGambarHp.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240)));
+        lblGambarHp.setPreferredSize(new Dimension(76, 76));
+        lblGambarHp.setFont(Theme.FONT_SMALL);
+        lblGambarHp.setForeground(Theme.TEXT_MUTED);
+        lblGambarHp.setOpaque(true);
+        lblGambarHp.setBackground(Color.WHITE);
+        lblGambarHp.setBorder(BorderFactory.createLineBorder(Theme.BORDER_LIGHT));
 
         JPanel panelInfoPreview = new JPanel(new GridLayout(2, 1, 0, 4));
         panelInfoPreview.setOpaque(false);
@@ -162,9 +227,9 @@ public class HalamanRental extends JPanel {
         lblUnitTerpilih.setFont(Theme.FONT_SUBJUDUL);
         lblUnitTerpilih.setForeground(Theme.DANGER);
 
-        lblDetailUnit = new JLabel("-");
-        lblDetailUnit.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblDetailUnit.setForeground(new Color(100, 116, 139));
+        lblDetailUnit = new JLabel("Klik unit pada tabel di samping");
+        lblDetailUnit.setFont(Theme.FONT_SMALL);
+        lblDetailUnit.setForeground(Theme.TEXT_MUTED);
 
         panelInfoPreview.add(lblUnitTerpilih);
         panelInfoPreview.add(lblDetailUnit);
@@ -176,72 +241,85 @@ public class HalamanRental extends JPanel {
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.insets = new Insets(5, 4, 5, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
         txtNamaPenyewa = new JTextField(18);
+        Theme.styleTextField(txtNamaPenyewa);
+
         txtNoHp = new JTextField(18);
+        Theme.styleTextField(txtNoHp);
+
         cmbJaminan = new JComboBox<>(new String[] { "KTP", "KTM", "Deposit Uang" });
+        Theme.styleComboBox(cmbJaminan);
 
         spnDurasi = new JSpinner(new SpinnerNumberModel(1, 1, 30, 1));
         spnDurasi.setFont(Theme.FONT_NORMAL);
+        spnDurasi.setBorder(new Theme.RoundedLineBorder(Theme.BORDER_LIGHT, 8, 1.2f, new Insets(3, 6, 3, 6)));
         spnDurasi.addChangeListener(e -> hitungEstimasiBiaya());
 
         lblTglSewa = new JLabel(LocalDate.now().format(FORMAT_TGL));
         lblTglSewa.setFont(Theme.FONT_NORMAL);
+        lblTglSewa.setForeground(Theme.TEXT_DARK);
+
         lblJatuhTempo = new JLabel(LocalDate.now().plusDays(1).format(FORMAT_TGL));
         lblJatuhTempo.setFont(Theme.FONT_NORMAL);
+        lblJatuhTempo.setForeground(Theme.TEXT_DARK);
 
-        chkPowerbank = new JCheckBox("+ Powerbank MagSafe (Rp 25.000)");
-        chkTripod = new JCheckBox("+ Tripod Konser (Rp 35.000)");
-        chkMic = new JCheckBox("+ Mic Wireless (Rp 50.000)");
+        chkPowerbank = new JCheckBox("Powerbank MagSafe (+Rp 25.000)");
+        chkTripod = new JCheckBox("Tripod Konser (+Rp 35.000)");
+        chkMic = new JCheckBox("Mic Wireless (+Rp 50.000)");
         for (JCheckBox chk : new JCheckBox[] { chkPowerbank, chkTripod, chkMic }) {
-            chk.setOpaque(false);
-            chk.setFont(Theme.FONT_NORMAL);
+            Theme.styleCheckBox(chk);
             chk.addActionListener(e -> hitungEstimasiBiaya());
         }
 
-        JPanel panelAksesoris = new JPanel(new GridLayout(3, 1, 0, 2));
+        JPanel panelAksesoris = new JPanel(new GridLayout(3, 1, 0, 6));
         panelAksesoris.setOpaque(false);
         panelAksesoris.add(chkPowerbank);
         panelAksesoris.add(chkTripod);
         panelAksesoris.add(chkMic);
 
         lblInfoTarif = new JLabel("-");
-        lblInfoTarif.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        lblInfoTarif.setFont(Theme.FONT_SMALL);
         lblInfoTarif.setForeground(Theme.ACCENT);
 
         lblBiayaAksesoris = new JLabel("Rp 0");
         lblBiayaAksesoris.setFont(Theme.FONT_NORMAL);
+        lblBiayaAksesoris.setForeground(Theme.TEXT_DARK);
 
         lblEstimasiTotal = new JLabel("Rp 0");
         lblEstimasiTotal.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblEstimasiTotal.setForeground(Theme.SUCCESS);
 
         int r = 0;
-        tambahBaris(form, gbc, r++, "Nama Penyewa:", txtNamaPenyewa);
-        tambahBaris(form, gbc, r++, "No. HP / WA:", txtNoHp);
-        tambahBaris(form, gbc, r++, "Jenis Jaminan:", cmbJaminan);
-        tambahBaris(form, gbc, r++, "Durasi (Hari):", spnDurasi);
-        tambahBaris(form, gbc, r++, "Tgl Sewa:", lblTglSewa);
-        tambahBaris(form, gbc, r++, "Jatuh Tempo:", lblJatuhTempo);
-        tambahBaris(form, gbc, r++, "Aksesoris:", panelAksesoris);
-        tambahBaris(form, gbc, r++, "Info Tarif:", lblInfoTarif);
-        tambahBaris(form, gbc, r++, "Biaya Aksesoris:", lblBiayaAksesoris);
-        tambahBaris(form, gbc, r++, "Estimasi Total:", lblEstimasiTotal);
+        tambahBaris(form, gbc, r++, "Nama Penyewa", txtNamaPenyewa);
+        tambahBaris(form, gbc, r++, "No. HP / WA", txtNoHp);
+        tambahBaris(form, gbc, r++, "Jenis Jaminan", cmbJaminan);
+        tambahBaris(form, gbc, r++, "Durasi (Hari)", spnDurasi);
+        tambahBaris(form, gbc, r++, "Tgl Sewa", lblTglSewa);
+        tambahBaris(form, gbc, r++, "Jatuh Tempo", lblJatuhTempo);
+        tambahBaris(form, gbc, r++, "Aksesoris", panelAksesoris);
+        tambahBaris(form, gbc, r++, "Info Tarif", lblInfoTarif);
+        tambahBaris(form, gbc, r++, "Biaya Aksesoris", lblBiayaAksesoris);
+        tambahBaris(form, gbc, r++, "Estimasi Total", lblEstimasiTotal);
 
-        panel.add(new JScrollPane(form), BorderLayout.CENTER);
+        JScrollPane scrollForm = new JScrollPane(form);
+        scrollForm.setBorder(null);
+        scrollForm.getViewport().setOpaque(false);
+        scrollForm.setOpaque(false);
+        panel.add(scrollForm, BorderLayout.CENTER);
 
-        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         panelTombol.setOpaque(false);
 
         JButton btnReset = new JButton("Reset");
-        Theme.styleButton(btnReset, Theme.PRIMARY);
+        Theme.styleOutlineButton(btnReset);
         btnReset.addActionListener(e -> resetForm());
 
         JButton btnCheckout = new JButton("Lanjut Pembayaran");
-        Theme.styleButton(btnCheckout, Theme.SUCCESS);
+        Theme.styleButton(btnCheckout, Theme.PRIMARY);
         btnCheckout.addActionListener(e -> bukaDialogCheckout());
 
         panelTombol.add(btnReset);
@@ -254,18 +332,15 @@ public class HalamanRental extends JPanel {
     private void tambahBaris(JPanel panel, GridBagConstraints gbc, int baris, String label, Component komp) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Theme.FONT_NORMAL);
-        lbl.setForeground(new Color(71, 85, 105));
+        lbl.setForeground(Theme.TEXT_MUTED);
 
         gbc.gridx = 0;
         gbc.gridy = baris;
-        gbc.weightx = 0.35;
+        gbc.weightx = 0.34;
         panel.add(lbl, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.65;
-        if (komp instanceof JTextField || komp instanceof JComboBox) {
-            komp.setFont(Theme.FONT_NORMAL);
-        }
+        gbc.weightx = 0.66;
         panel.add(komp, gbc);
     }
 
@@ -276,9 +351,10 @@ public class HalamanRental extends JPanel {
                     unitDipilih = null;
                     lblUnitTerpilih.setText("Belum ada unit dipilih");
                     lblUnitTerpilih.setForeground(Theme.DANGER);
-                    lblDetailUnit.setText("-");
+                    lblDetailUnit.setText("Klik unit pada tabel di samping");
                     tampilkanGambarUnit(null);
                     hitungEstimasiBiaya();
+                    sesuaikanLebarKolom(tabelUnitTersedia);
                     sinkronkanCacheUnit(kategori);
                 })
                 .start();
@@ -297,6 +373,7 @@ public class HalamanRental extends JPanel {
                         unitDipilih = mapUnitTersedia.get(unitDipilih.getImei());
                         tampilkanGambarUnit(unitDipilih.getGambar());
                     }
+                    sesuaikanLebarKolom(tabelUnitTersedia);
                 });
             } catch (SQLException ignored) {
             }
@@ -370,7 +447,7 @@ public class HalamanRental extends JPanel {
         }
 
         if (img != null) {
-            Image scaled = img.getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+            Image scaled = img.getScaledInstance(70, 70, Image.SCALE_SMOOTH);
             lblGambarHp.setIcon(new ImageIcon(scaled));
             lblGambarHp.setText("");
         } else {
@@ -381,23 +458,17 @@ public class HalamanRental extends JPanel {
 
     private double hitungBiayaAksesoris() {
         double total = 0;
-        if (chkPowerbank.isSelected())
-            total += HARGA_POWERBANK;
-        if (chkTripod.isSelected())
-            total += HARGA_TRIPOD;
-        if (chkMic.isSelected())
-            total += HARGA_MIC;
+        if (chkPowerbank.isSelected()) total += HARGA_POWERBANK;
+        if (chkTripod.isSelected()) total += HARGA_TRIPOD;
+        if (chkMic.isSelected()) total += HARGA_MIC;
         return total;
     }
 
     private String getPaketAksesorisText() {
         List<String> list = new ArrayList<>();
-        if (chkPowerbank.isSelected())
-            list.add("Powerbank MagSafe");
-        if (chkTripod.isSelected())
-            list.add("Tripod Konser");
-        if (chkMic.isSelected())
-            list.add("Mic Wireless");
+        if (chkPowerbank.isSelected()) list.add("Powerbank MagSafe");
+        if (chkTripod.isSelected()) list.add("Tripod Konser");
+        if (chkMic.isSelected()) list.add("Mic Wireless");
         if (list.isEmpty()) {
             return "Unit Saja";
         }
@@ -482,7 +553,7 @@ public class HalamanRental extends JPanel {
         tabelUnitTersedia.clearSelection();
         lblUnitTerpilih.setText("Belum ada unit dipilih");
         lblUnitTerpilih.setForeground(Theme.DANGER);
-        lblDetailUnit.setText("-");
+        lblDetailUnit.setText("Klik unit pada tabel di samping");
         tampilkanGambarUnit(null);
         txtNamaPenyewa.setText("");
         txtNoHp.setText("");
