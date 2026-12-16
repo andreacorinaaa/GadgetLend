@@ -42,7 +42,6 @@ public class Main extends JFrame {
         panelKonten.add(panelKembali, "PENGEMBALIAN");
 
         add(panelKonten, BorderLayout.CENTER);
-        add(buatStatusBar(), BorderLayout.SOUTH);
 
         pilihMenu("DASHBOARD", btnDashboard);
     }
@@ -102,21 +101,6 @@ public class Main extends JFrame {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         return btn;
-    }
-
-    private JPanel buatStatusBar() {
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBackground(Color.WHITE);
-        statusBar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER_LIGHT),
-                BorderFactory.createEmptyBorder(6, 14, 6, 14)
-        ));
-
-        lblStatusBar = new JLabel("Database Terhubung  |  Versi 1.2.0  |  Sistem Rental HP");
-        lblStatusBar.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblStatusBar.setForeground(Theme.TEXT_MUTED);
-        statusBar.add(lblStatusBar, BorderLayout.WEST);
-        return statusBar;
     }
 
     private void pilihMenu(String halaman, JButton aktif) {
