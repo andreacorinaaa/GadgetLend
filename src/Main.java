@@ -10,7 +10,7 @@ public class Main extends JFrame {
     private HalamanPengembalian panelKembali;
 
     public Main() {
-        setTitle("Sistem Rental HP Konser - Admin & Kasir");
+        setTitle("Sistem Rental HP Konser");
         setSize(1200, 720);
         setMinimumSize(new Dimension(1024, 650));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -22,7 +22,7 @@ public class Main extends JFrame {
         panelSidebar.setPreferredSize(new Dimension(230, getHeight()));
         panelSidebar.setBorder(BorderFactory.createEmptyBorder(20, 15, 20, 15));
 
-        JLabel lblBrand = new JLabel("<html><center>CONCERT CAM<br><small style='color:#94a3b8;'>Rental HP Konser</small></center></html>", SwingConstants.CENTER);
+        JLabel lblBrand = new JLabel("GADGETLEND", SwingConstants.CENTER);
         lblBrand.setForeground(Color.WHITE);
         lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblBrand.setBorder(BorderFactory.createEmptyBorder(0, 0, 25, 0));
@@ -46,12 +46,7 @@ public class Main extends JFrame {
         panelMenu.add(btnRental);
         panelMenu.add(btnKembali);
         panelSidebar.add(panelMenu, BorderLayout.CENTER);
-
-        JLabel lblFooter = new JLabel("Modul Admin • Wahyu", SwingConstants.CENTER);
-        lblFooter.setForeground(new Color(148, 163, 184));
-        lblFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        panelSidebar.add(lblFooter, BorderLayout.SOUTH);
-
+        
         add(panelSidebar, BorderLayout.WEST);
 
         cardLayout = new CardLayout();
@@ -109,6 +104,10 @@ public class Main extends JFrame {
             panelDashboard.muatUlangData();
         } else if ("UNIT_HP".equals(namaHalaman)) {
             panelUnitHP.muatDataTabel();
+        } else if ("RENTAL".equals(namaHalaman)){
+            panelRental.muatDataUnit();
+        } else if("KEMBALI".equals(namaHalaman)){
+            panelKembali.muatDataAktif();
         }
     }
 

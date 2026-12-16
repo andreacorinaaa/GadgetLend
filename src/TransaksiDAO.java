@@ -25,24 +25,16 @@ public class TransaksiDAO {
             + "JOIN unit_hp u ON u.imei = t.imei "
             + "JOIN penyewa p ON p.id_penyewa = t.id_penyewa ";
 
-    // ================== SEWA ==================
-
-    /**
-     * Menyimpan penyewa (bila baru), transaksi sewa, dan mengubah status unit
-     * menjadi DISEWA -- dalam satu transaksi database.
-     * trx.getTotalBiaya() dipakai apa adanya (sudah dihitung via hitungBiayaSewa()).
-     *
-     * @throws SQLException bila unit tidak tersedia atau terjadi error database
-     */
+    
+    // penyewaan
     public boolean simpanSewaBaru(TransaksiSewa trx) throws SQLException {
         try (Connection c = DatabaseHelper.getConnection()) {
             c.setAutoCommit(false);
             try {
                 String imei = trx.getUnitHp().getImei();
-
                 // 1. Kunci baris unit supaya tidak disewa dua kasir sekaligus
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT status FROM unit_hp WHERE imei = ? FOR UPDATE")) {
+                    "SELECT status FROM unit_hp WHERE imei = ? FOR UPDATE")) {
                     ps.setString(1, imei);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
@@ -53,8 +45,7 @@ public class TransaksiDAO {
                         }
                     }
                 }
-
-                // 2. Simpan penyewa baru (idPenyewa <= 0 berarti belum ada di database)
+                    // 2. Simpan penyewa baru (idPenyewa <= 0 berarti belum ada di database)
                 Penyewa p = trx.getPenyewa();
                 if (p.getIdPenyewa() <= 0) {
                     String sqlPenyewa = "INSERT INTO penyewa (nama_penyewa, no_hp, jenis_jaminan) VALUES (?, ?, ?)";
@@ -72,7 +63,7 @@ public class TransaksiDAO {
                     }
                 }
 
-                // 3. Simpan transaksi sewa
+                    // 3. Simpan transaksi sewa
                 String sqlSewa = "INSERT INTO transaksi_sewa "
                         + "(imei, id_penyewa, tgl_sewa, tgl_jatuh_tempo, paket_aksesoris, total_biaya, "
                         + "denda, metode_bayar, status_sewa) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -97,23 +88,18 @@ public class TransaksiDAO {
                 // 4. Ubah status unit -> DISEWA
                 ubahStatusUnit(c, imei, HandphoneDAO.STATUS_DISEWA);
 
-                c.commit();
-                return true;
-            } catch (SQLException | RuntimeException e) {
-                c.rollback();
-                throw e;
-            } finally {
+                    c.commit();
+                    return true;
+                } catch (SQLException | RuntimeException e) {
+                    c.rollback();
+                    throw e;
+                } finally {
                 c.setAutoCommit(true);
             }
         }
     }
 
-    // ================== PENGEMBALIAN ==================
-
-    /**
-     * Menandai transaksi SELESAI (mengisi denda) dan mengubah status unit
-     * menjadi TERSEDIA -- dalam satu transaksi database.
-     */
+    //pengembalian
     public boolean prosesPengembalian(int idSewa, String imei, double denda) throws SQLException {
         try (Connection c = DatabaseHelper.getConnection()) {
             c.setAutoCommit(false);
@@ -144,18 +130,12 @@ public class TransaksiDAO {
         }
     }
 
-    // ================== QUERY DATA ==================
-
-    /** Transaksi yang belum dikembalikan (untuk HalamanPengembalian). */
+   //query data
     public List<TransaksiSewa> getTransaksiAktif() throws SQLException {
         return ambilList(SELECT_TRANSAKSI + "WHERE t.status_sewa = ? ORDER BY t.tgl_jatuh_tempo",
                 STATUS_AKTIF, null, null);
     }
 
-    /**
-     * Laporan berdasarkan rentang tgl_sewa (inklusif).
-     * Format tanggal: "yyyy-MM-dd", contoh "2026-12-01".
-     */
     public List<TransaksiSewa> getLaporanByTanggal(String awal, String akhir) throws SQLException {
         LocalDate dari;
         LocalDate sampai;
@@ -169,7 +149,7 @@ public class TransaksiDAO {
                 + "WHERE t.tgl_sewa BETWEEN ? AND ? ORDER BY t.tgl_sewa, t.id_sewa", null, dari, sampai);
     }
 
-    // ================== STATISTIK DASHBOARD ==================
+    //statistik dashboard
     public Map<String, Object> getStatistikDashboard() throws SQLException {
         Map<String, Object> stat = new LinkedHashMap<>();
         stat.put("totalUnit", 0);
@@ -214,8 +194,6 @@ public class TransaksiDAO {
         return stat;
     }
 
-    // ---------------------------------------------------------------
-
     private void ubahStatusUnit(Connection c, String imei, String statusBaru) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("UPDATE unit_hp SET status = ? WHERE imei = ?")) {
             ps.setString(1, statusBaru);
@@ -226,9 +204,9 @@ public class TransaksiDAO {
         }
     }
 
-    /** Parameter opsional: status (satu ?) atau dari+sampai (dua ?). */
+    // helper method biar gk nulis ulang eksekusi query select lagi.
     private List<TransaksiSewa> ambilList(String sql, String status, LocalDate dari, LocalDate sampai)
-            throws SQLException {
+    throws SQLException {
         List<TransaksiSewa> hasil = new ArrayList<>();
         try (Connection c = DatabaseHelper.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -244,21 +222,21 @@ public class TransaksiDAO {
                 while (rs.next()) {
                     UnitHandphone unit = HandphoneDAO.mapUnit(rs);
                     Penyewa penyewa = new Penyewa(
-                            rs.getInt("id_penyewa"),
-                            rs.getString("nama_penyewa"),
-                            rs.getString("no_hp"),
-                            rs.getString("jenis_jaminan"));
+                        rs.getInt("id_penyewa"),
+                        rs.getString("nama_penyewa"),
+                        rs.getString("no_hp"),
+                        rs.getString("jenis_jaminan"));
                     hasil.add(new TransaksiSewa(
-                            rs.getInt("id_sewa"),
-                            unit,
-                            penyewa,
-                            rs.getDate("tgl_sewa").toLocalDate(),
-                            rs.getDate("tgl_jatuh_tempo").toLocalDate(),
-                            rs.getString("paket_aksesoris"),
-                            rs.getDouble("total_biaya"),
-                            rs.getDouble("denda"),
-                            rs.getString("metode_bayar"),
-                            rs.getString("status_sewa")));
+                        rs.getInt("id_sewa"),
+                        unit,
+                        penyewa,
+                        rs.getDate("tgl_sewa").toLocalDate(),
+                        rs.getDate("tgl_jatuh_tempo").toLocalDate(),
+                        rs.getString("paket_aksesoris"),
+                        rs.getDouble("total_biaya"),
+                        rs.getDouble("denda"),
+                        rs.getString("metode_bayar"),
+                        rs.getString("status_sewa")));
                 }
             }
         }

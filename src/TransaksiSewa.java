@@ -1,5 +1,5 @@
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit; //buat ngitung selisih kalendernya
+import java.time.*;
+import java.time.temporal.*; //buat ngitung selisih kalendernya
 
 public class TransaksiSewa {
     private int idSewa;
@@ -28,9 +28,14 @@ public class TransaksiSewa {
 
     public int hitungHariTelat(LocalDate tglKembali) {
         long selisih = ChronoUnit.DAYS.between(tglJatuhTempo, tglKembali);
-        return selisih > 0 ? (int) selisih : 0;
+        if (selisih>0){
+            return (int) selisih;
+        }else{
+            return 0;
+        }
+        
     }
-
+    
     public int getIdSewa() { 
         return idSewa; 
     }

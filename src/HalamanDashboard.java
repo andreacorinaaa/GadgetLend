@@ -80,12 +80,15 @@ public class HalamanDashboard extends JPanel {
 
         inputFilterTanggal = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 10);
         inputFilterTanggal.setFont(Theme.FONT_NORMAL);
+        inputFilterTanggal.setPreferredSize(new Dimension(105, 34));
+        
 
         JLabel lblSd = new JLabel("s/d");
         lblSd.setFont(Theme.FONT_NORMAL);
 
         txtTanggalAkhir = new JTextField(LocalDate.now().toString(), 10);
         txtTanggalAkhir.setFont(Theme.FONT_NORMAL);
+        txtTanggalAkhir.setPreferredSize(new Dimension(105, 34));
 
         JButton btnFilter = new JButton("Filter Laporan");
         Theme.styleButton(btnFilter, Theme.PRIMARY);

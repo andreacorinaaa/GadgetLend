@@ -48,8 +48,6 @@ public class MuatDataThread extends Thread {
         }
     }
 
-    // ---------------------------------------------------------------
-
     private DefaultTableModel bangunModel() throws SQLException {
         switch (jenisData) {
             case "UNIT_SEMUA":

@@ -1,5 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
+import java.io.*;
+import java.nio.file.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
@@ -11,6 +13,7 @@ public class HalamanUnitHP extends JPanel {
     private JTextField txtStorage;
     private JTextField txtFitur;
     private JTextField txtTarif;
+    private JTextField txtGambar;
     private JComboBox<String> cmbKategori;
     private JComboBox<String> cmbStatus;
     private JTable tabelUnit;
@@ -50,9 +53,11 @@ public class HalamanUnitHP extends JPanel {
         txtMerk = new JTextField(18);
         txtTipe = new JTextField(18);
         txtStorage = new JTextField(18);
-        cmbKategori = new JComboBox<>(new String[]{"Ultra Zoom", "Pro Video"});
+        cmbKategori = new JComboBox<>(new String[]{"ULTRA_ZOOM", "PRO_VIDEO"});
         txtFitur = new JTextField(18);
         txtTarif = new JTextField(18);
+        txtGambar = new JTextField("default_hp.png", 10);
+        txtGambar.setEditable(false);
         cmbStatus = new JComboBox<>(new String[]{"TERSEDIA", "DISEWA", "SERVIS"});
 
         lblFiturDinamis = new JLabel("Kemampuan Zoom:");
@@ -60,12 +65,37 @@ public class HalamanUnitHP extends JPanel {
 
         cmbKategori.addActionListener(e -> {
             String kat = (String) cmbKategori.getSelectedItem();
-            if ("Ultra Zoom".equals(kat)) {
+            if ("ULTRA_ZOOM".equals(kat)) {
                 lblFiturDinamis.setText("Kemampuan Zoom:");
             } else {
                 lblFiturDinamis.setText("Fitur Video:");
             }
         });
+
+        JPanel panelUpload = new JPanel(new BorderLayout(5, 0));
+        panelUpload.setOpaque(false);
+        JButton btnPilihFoto = new JButton("Pilih Foto");
+        Theme.styleButton(btnPilihFoto, Theme.PRIMARY);
+        btnPilihFoto.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File fileAsal = chooser.getSelectedFile();
+                String namaFile = fileAsal.getName();
+                File folderAssets = new File("src/assets");
+                if (!folderAssets.exists()) {
+                    folderAssets.mkdirs();
+                }
+                try {
+                    Files.copy(fileAsal.toPath(), new File(folderAssets, namaFile).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    txtGambar.setText(namaFile);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, "Gagal menyalin gambar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        panelUpload.add(txtGambar, BorderLayout.CENTER);
+        panelUpload.add(btnPilihFoto, BorderLayout.EAST);
 
         tambahBarisForm(panelForm, gbc, 0, "Nomor IMEI:", txtImei);
         tambahBarisForm(panelForm, gbc, 1, "Merk HP:", txtMerk);
@@ -74,7 +104,8 @@ public class HalamanUnitHP extends JPanel {
         tambahBarisForm(panelForm, gbc, 4, "Kategori:", cmbKategori);
         tambahBarisForm(panelForm, gbc, 5, lblFiturDinamis, txtFitur);
         tambahBarisForm(panelForm, gbc, 6, "Tarif / Hari (Rp):", txtTarif);
-        tambahBarisForm(panelForm, gbc, 7, "Status Unit:", cmbStatus);
+        tambahBarisForm(panelForm, gbc, 7, "Foto Unit HP:", panelUpload);
+        tambahBarisForm(panelForm, gbc, 8, "Status Unit:", cmbStatus);
 
         JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
         panelTombol.setOpaque(false);
@@ -100,7 +131,7 @@ public class HalamanUnitHP extends JPanel {
         panelTombol.add(btnReset);
 
         gbc.gridx = 0;
-        gbc.gridy = 8;
+        gbc.gridy = 9;
         gbc.gridwidth = 2;
         panelForm.add(panelTombol, gbc);
 
@@ -113,7 +144,7 @@ public class HalamanUnitHP extends JPanel {
                 BorderFactory.createEmptyBorder(15, 15, 15, 15)
         ));
 
-        String[] kolom = {"IMEI", "Merk", "Tipe HP", "Storage", "Kategori", "Spesialisasi", "Tarif/Hari", "Status"};
+        String[] kolom = {"IMEI", "Merk", "Tipe HP", "Storage", "Kategori", "Spesialisasi", "Tarif/Hari","Gambar","Status"};
         modelTabel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -139,7 +170,8 @@ public class HalamanUnitHP extends JPanel {
                     cmbKategori.setSelectedItem(modelTabel.getValueAt(row, 4).toString());
                     txtFitur.setText(modelTabel.getValueAt(row, 5).toString());
                     txtTarif.setText(modelTabel.getValueAt(row, 6).toString());
-                    cmbStatus.setSelectedItem(modelTabel.getValueAt(row, 7).toString());
+                    txtGambar.setText(modelTabel.getValueAt(row, 7).toString());
+                    cmbStatus.setSelectedItem(modelTabel.getValueAt(row, 8).toString());
                 }
             }
         });
@@ -175,19 +207,15 @@ public class HalamanUnitHP extends JPanel {
             List<UnitHandphone> daftarUnit = handphoneDAO.getAllUnit();
             if (daftarUnit != null) {
                 for (UnitHandphone hp : daftarUnit) {
-                    String kategori = (hp instanceof HpUltraZoom) ? "Ultra Zoom" : "Pro Video";
-                    String spesialisasi = (hp instanceof HpUltraZoom)
-                            ? ((HpUltraZoom) hp).getKemampuanZoom()
-                            : ((HpProVideo) hp).getFiturVideo();
-
                     modelTabel.addRow(new Object[]{
                         hp.getImei(),
                         hp.getMerk(),
                         hp.getTipeHp(),
                         hp.getStorage(),
-                        kategori,
-                        spesialisasi,
+                        hp.getKategori(),
+                        hp.getFiturUnggulan(),
                         hp.getTarifPerHari(),
+                        hp.getGambar(),
                         hp.getStatus()
                     });
                 }
@@ -203,6 +231,7 @@ public class HalamanUnitHP extends JPanel {
         String tipe = txtTipe.getText().trim();
         String storage = txtStorage.getText().trim();
         String fitur = txtFitur.getText().trim();
+        String gambar = txtGambar.getText().trim();
         String kategori = (String) cmbKategori.getSelectedItem();
         String status = (String) cmbStatus.getSelectedItem();
 
@@ -220,9 +249,9 @@ public class HalamanUnitHP extends JPanel {
         }
 
         if ("Ultra Zoom".equals(kategori)) {
-            return new HpUltraZoom(imei, merk, tipe, storage, tarif, "default_hp.png", status, fitur);
+            return new HpUltraZoom(imei, merk, tipe, storage, tarif, gambar, status, fitur);
         } else {
-            return new HpProVideo(imei, merk, tipe, storage, tarif, "default_hp.png", status, fitur);
+            return new HpProVideo(imei, merk, tipe, storage, tarif, gambar, status, fitur);
         }
     }
 
@@ -297,6 +326,7 @@ public class HalamanUnitHP extends JPanel {
         txtStorage.setText("");
         txtFitur.setText("");
         txtTarif.setText("");
+        txtGambar.setText("default_hp.png");
         cmbKategori.setSelectedIndex(0);
         cmbStatus.setSelectedIndex(0);
         tabelUnit.clearSelection();

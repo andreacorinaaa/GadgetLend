@@ -7,20 +7,17 @@ import java.util.List;
 
 public class HandphoneDAO {
 
-    // Samakan dengan isi cmbStatus di HalamanUnitHP
     public static final String STATUS_TERSEDIA = "TERSEDIA";
     public static final String STATUS_DISEWA = "DISEWA";
 
-    private static final String SELECT_UNIT =
-            "SELECT imei, merk, tipe_hp, storage, tarif_per_hari, gambar, status, kategori, fitur_unggulan "
-            + "FROM unit_hp";
-
-    /** Semua unit HP (untuk tabel di HalamanUnitHP). */
+    private static final String SELECT_UNIT = "SELECT imei, merk, tipe_hp, storage, tarif_per_hari, gambar, status, kategori, fitur_unggulan " + "FROM unit_hp";
+    
     public List<UnitHandphone> getAllUnit() throws SQLException {
+       
         List<UnitHandphone> hasil = new ArrayList<>();
         try (Connection c = DatabaseHelper.getConnection();
-             PreparedStatement ps = c.prepareStatement(SELECT_UNIT + " ORDER BY merk, tipe_hp");
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = c.prepareStatement(SELECT_UNIT + " ORDER BY merk, tipe_hp"); //
+        ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 hasil.add(mapUnit(rs));
             }
@@ -28,9 +25,11 @@ public class HandphoneDAO {
         return hasil;
     }
 
+    // ngambil unit tersedia
     public List<UnitHandphone> getUnitTersedia(String kategori) throws SQLException {
-        boolean pakaiFilter = kategori != null && !kategori.trim().isEmpty()
-                && !kategori.trim().equalsIgnoreCase("SEMUA");
+       
+        boolean pakaiFilter = kategori != null && !kategori.trim().isEmpty() && 
+                                        !kategori.trim().equalsIgnoreCase("SEMUA");
 
         String sql = SELECT_UNIT + " WHERE status = ?"
                 + (pakaiFilter ? " AND kategori = ?" : "")
@@ -38,7 +37,7 @@ public class HandphoneDAO {
 
         List<UnitHandphone> hasil = new ArrayList<>();
         try (Connection c = DatabaseHelper.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
+            PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, STATUS_TERSEDIA);
             if (pakaiFilter) {
                 ps.setString(2, kategori.trim());
@@ -52,7 +51,7 @@ public class HandphoneDAO {
         return hasil;
     }
 
-    /** Menambah unit baru. Kategori & fitur diambil dari subclass (polimorfisme). */
+    // Menambah unit baru. 
     public boolean tambahUnit(UnitHandphone hp) throws SQLException {
         String sql = "INSERT INTO unit_hp "
                 + "(imei, merk, tipe_hp, storage, tarif_per_hari, gambar, status, kategori, fitur_unggulan) "
@@ -72,7 +71,7 @@ public class HandphoneDAO {
         }
     }
 
-    /** Mengubah data unit berdasarkan IMEI (IMEI sebagai kunci, jadi tidak ikut diubah). */
+    //Mengubah data unit berdasarkan IMEI (IMEI sebagai kunci, jadi tidak ikut diubah). 
     public boolean updateUnit(UnitHandphone hp) throws SQLException {
         String sql = "UPDATE unit_hp SET merk = ?, tipe_hp = ?, storage = ?, tarif_per_hari = ?, "
                 + "gambar = ?, status = ?, kategori = ?, fitur_unggulan = ? WHERE imei = ?";
