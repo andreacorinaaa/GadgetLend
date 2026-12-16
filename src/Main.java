@@ -51,37 +51,6 @@ public class Main extends JFrame {
         JMenuBar menuBar = new JMenuBar();
         menuBar.setBackground(Color.WHITE);
         menuBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER_LIGHT));
-
-        JMenu mFile = new JMenu("File");
-        JMenuItem itemKeluar = new JMenuItem("Keluar");
-        itemKeluar.addActionListener(e -> dispose());
-        mFile.add(itemKeluar);
-
-        JMenu mMaster = new JMenu("Data Master");
-        JMenuItem itemUnit = new JMenuItem("Katalog / Unit HP");
-        itemUnit.addActionListener(e -> pilihMenu("UNIT_HP", btnUnitHP));
-        mMaster.add(itemUnit);
-
-        JMenu mTransaksi = new JMenu("Transaksi");
-        JMenuItem itemSewa = new JMenuItem("Transaksi Sewa");
-        JMenuItem itemKembali = new JMenuItem("Pengembalian Unit");
-        itemSewa.addActionListener(e -> pilihMenu("RENTAL", btnRental));
-        itemKembali.addActionListener(e -> pilihMenu("PENGEMBALIAN", btnKembali));
-        mTransaksi.add(itemSewa);
-        mTransaksi.add(itemKembali);
-
-        JMenu mLaporan = new JMenu("Laporan");
-        JMenuItem itemDash = new JMenuItem("Dashboard & Laporan");
-        itemDash.addActionListener(e -> pilihMenu("DASHBOARD", btnDashboard));
-        mLaporan.add(itemDash);
-
-        menuBar.add(mFile);
-        menuBar.add(mMaster);
-        menuBar.add(mTransaksi);
-        menuBar.add(mLaporan);
-        menuBar.add(new JMenu("Pengaturan"));
-        menuBar.add(new JMenu("Bantuan"));
-
         return menuBar;
     }
 
@@ -117,18 +86,6 @@ public class Main extends JFrame {
         }
         sidebar.add(daftarMenu, BorderLayout.CENTER);
 
-        JPanel panelAdmin = new JPanel(new BorderLayout());
-        panelAdmin.setOpaque(false);
-        panelAdmin.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(51, 65, 85)),
-                BorderFactory.createEmptyBorder(12, 6, 2, 6)
-        ));
-        JLabel lblAdmin = new JLabel("Admin: Budi Santoso");
-        lblAdmin.setForeground(new Color(203, 213, 225));
-        lblAdmin.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        panelAdmin.add(lblAdmin, BorderLayout.CENTER);
-
-        sidebar.add(panelAdmin, BorderLayout.SOUTH);
         return sidebar;
     }
 
