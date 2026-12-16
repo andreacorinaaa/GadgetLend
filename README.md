@@ -84,19 +84,19 @@ java -cp "out;lib/mysql-connector-j-26.10.0.jar" Main
 
 1. **Dashboard & Laporan Transaksi (`HalamanDashboard`)**
    - Menampilkan ringkasan total transaksi, total pendapatan (sewa + denda), status unit HP, daftar HP terlaris, dan filter laporan berdasarkan rentang tanggal.
-   ![Dashboard](docs/screenshots/dashboard.png)
+   ![Dashboard](docs/screenshots/Dashboard.png)
 
 2. **Manajemen Unit HP (`HalamanUnitHP`)**
    - Menambah, mengubah, dan menghapus unit HP konser (*Ultra Zoom* / *Pro Video*) beserta status ketersediaannya (`Tersedia`, `Disewa`, `Servis`).
-   ![Manajemen Unit HP](docs/screenshots/unit_hp.png)
+   ![Manajemen Unit HP](docs/screenshots/Katalog.png)
 
 3. **Transaksi Sewa Kasir (`HalamanRental` & `DialogCheckout`)**
    - Memilih unit HP yang tersedia dengan filter kategori (`SEMUA`, `ULTRA_ZOOM`, `PRO_VIDEO`), mengisi data penyewa & jaminan (`KTP`, `KTM`, `Deposit Uang`), memilih durasi hari & paket aksesoris, serta melihat estimasi biaya otomatis (termasuk diskon 10% *Ultra Zoom* >= 3 hari atau asuransi lensa *Pro Video*).
    - Melanjutkan ke `DialogCheckout` untuk memilih metode pembayaran (**Tunai** dengan hitung kembalian otomatis atau **Non-Tunai** QRIS/Transfer) dan menampilkan struk/nota transaksi.
-   ![Transaksi Sewa](docs/screenshots/rental.png)
+   ![Transaksi Sewa](docs/screenshots/Transaksi.png)
 
    ![Checkout & Nota](docs/screenshots/checkout_nota.png)
 
 4. **Pengembalian Unit & Denda (`HalamanPengembalian`)**
    - Menampilkan daftar transaksi sewa berstatus `AKTIF`, menghitung keterlambatan dan denda secara otomatis berdasarkan kategori unit, lalu memproses pengembalian secara atomik ke database.
-   ![Pengembalian Unit](docs/screenshots/pengembalian.png)
+   ![Pengembalian Unit](docs/screenshots/Pengembalian.png)
