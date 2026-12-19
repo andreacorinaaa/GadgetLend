@@ -243,12 +243,42 @@ public class DialogCheckout extends JDialog {
         }
     }
 
+    private boolean tampilkanQris() {
+        JLabel lblGambar = new JLabel("", SwingConstants.CENTER);
+
+        java.net.URL url = getClass().getResource("/assets/qris.png");
+        ImageIcon icon = (url != null) ? new ImageIcon(url) : new ImageIcon("src/assets/qris.png");
+        if (icon.getIconWidth() > 0) {
+            Image img = icon.getImage().getScaledInstance(230, 260, Image.SCALE_SMOOTH);
+            lblGambar.setIcon(new ImageIcon(img));
+        } else {
+            lblGambar.setText("Gambar QRIS tidak ditemukan (assets/qris.png)");
+        }
+
+        JLabel lblTotal = new JLabel("Total: " + RUPIAH.format(transaksi.getTotalBiaya()),
+                SwingConstants.CENTER);
+        lblTotal.setFont(Theme.FONT_SUBJUDUL);
+        lblTotal.setForeground(Theme.ACCENT);
+
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.add(lblTotal, BorderLayout.NORTH);
+        panel.add(lblGambar, BorderLayout.CENTER);
+
+        int pilihan = JOptionPane.showConfirmDialog(this, panel,
+                "Scan QRIS - tekan OK setelah pembayaran diterima",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        return pilihan == JOptionPane.OK_OPTION;
+    }
+
     private void prosesPembayaran() {
         Pembayaran pembayaran = getMetodeTerpilih();
         double tagihan = transaksi.getTotalBiaya();
         double uangBayar;
 
         if (rbNonTunai.isSelected()) {
+            if (!tampilkanQris()){
+                return;
+            }
             uangBayar = tagihan;
         } else {
             String input = txtUangBayar.getText().trim().replace(".", "").replace(",", "");
